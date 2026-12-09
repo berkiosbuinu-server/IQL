@@ -1,0 +1,10 @@
+target/
+__pycache__/
+*.pyc
+*.tar.gz
+*.zip
+*.aux
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
