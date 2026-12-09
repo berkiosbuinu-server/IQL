@@ -1,0 +1,5 @@
+-- Example IQL source file for a school database (ecole_db.idb).
+FIND INTENTS
+WHERE DOMAIN = 'ecole' AND PRIORITY >= 50
+ORDER BY PRIORITY DESC
+LIMIT 25

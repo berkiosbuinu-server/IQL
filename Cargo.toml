@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/idb-core",
+  "crates/iql-core",
+  "crates/iql-natural",
+  "crates/iql-autonomous",
+  "crates/iqlp",
+  "crates/idb-server",
+]
+
+[workspace.package]
+version = "3.4.0"
+edition = "2021"
+license = "Proprietary"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+idb-core = { path = "crates/idb-core" }
+iql-core = { path = "crates/iql-core" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2.2"
+sha2 = "0.10"
+getrandom = "0.2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

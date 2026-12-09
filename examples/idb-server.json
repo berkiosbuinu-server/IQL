@@ -1,0 +1,16 @@
+{
+  "bind": "0.0.0.0:7400",
+  "tls": {
+    "certificate_chain": "certs/fullchain.pem",
+    "private_key": "certs/privkey.pem"
+  },
+  "max_connections": 512,
+  "max_requests_per_tenant": 64,
+  "tenants": [
+    {
+      "id": "demo_company",
+      "token": "REPLACE_WITH_A_RANDOM_SECRET_OF_32_OR_MORE_CHARS",
+      "database_path": "data/demo_company.idb"
+    }
+  ]
+}

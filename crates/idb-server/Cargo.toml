@@ -1,0 +1,21 @@
+[package]
+name = "idb-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Authenticated multi-tenant TCP server for IDB over IQLP/1"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+idb-core.workspace = true
+iqlp = { path = "../iqlp" }
+rustls.workspace = true
+rustls-pemfile.workspace = true
+iql-core.workspace = true
+sha2.workspace = true
+getrandom.workspace = true
+
+[lints]
+workspace = true
