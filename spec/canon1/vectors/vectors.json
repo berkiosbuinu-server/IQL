@@ -1,0 +1,516 @@
+{
+ "contract": "canon1",
+ "count": 44,
+ "vectors": [
+  {
+   "name": "minimal",
+   "input_json": "{\"domain\": \"ecole\", \"A\": {\"verb\": \"inscrire\"}, \"E\": [], \"C\": {}, \"D\": [], \"K\": [], \"R\": []}",
+   "note": "empty sets; params omitted in input, present in output",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{},\"verb\":\"inscrire\"},\"C\":{},\"D\":[],\"E\":[],\"K\":[],\"R\":[],\"dom\":\"ecole\"}",
+    "iid": "canon1:sha256:4fdc2680363852e2de222d3473ed8ca2d7a35e9e4a4162c9c7c9406a024f01c9"
+   }
+  },
+  {
+   "name": "pharmacie_complet",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:02126e6e38b02179ecb1855b31af21f7b462ebac40261b2a7eaa4e2fbf118d33"
+   }
+  },
+  {
+   "name": "meta_change_same_iid",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}], \"id\": \"int-001\", \"revision\": 7, \"meta\": {\"priority\": 85, \"confidence\": \"0.80\", \"evidence\": [{\"source\": \"message\"}]}}",
+   "note": "id, revision, meta are outside identity",
+   "same_iid_as": "pharmacie_complet",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:02126e6e38b02179ecb1855b31af21f7b462ebac40261b2a7eaa4e2fbf118d33"
+   }
+  },
+  {
+   "name": "meta_float_allowed",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}], \"meta\": {\"priority\": 85, \"confidence\": 0.8, \"ratio\": 1.0, \"big\": 1e+300}}",
+   "note": "floating-point literals are allowed inside meta only",
+   "same_iid_as": "pharmacie_complet",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:02126e6e38b02179ecb1855b31af21f7b462ebac40261b2a7eaa4e2fbf118d33"
+   }
+  },
+  {
+   "name": "E_order_permuted",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}, {\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": "pharmacie_complet",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:02126e6e38b02179ecb1855b31af21f7b462ebac40261b2a7eaa4e2fbf118d33"
+   }
+  },
+  {
+   "name": "E_duplicate_collapsed",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}, {\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": "pharmacie_complet",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:02126e6e38b02179ecb1855b31af21f7b462ebac40261b2a7eaa4e2fbf118d33"
+   }
+  },
+  {
+   "name": "K_set_order",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-9\", \"fact:f-1\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "K sorted by canonical bytes",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-1\",\"fact:f-9\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:b148c986510763a1b544f7d3b55faa0f6e0a67cd7e529d6e2fc060fcc34d2da9"
+   }
+  },
+  {
+   "name": "K_set_order_permuted",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-1\", \"fact:f-9\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": "K_set_order",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-1\",\"fact:f-9\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:b148c986510763a1b544f7d3b55faa0f6e0a67cd7e529d6e2fc060fcc34d2da9"
+   }
+  },
+  {
+   "name": "D_differs",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"soft\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "the Condition contributes to identity",
+   "same_iid_as": null,
+   "differs_from": "pharmacie_complet",
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"soft\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:1568bee02e3b4d19c97e297d6c13369e356371b4f1a8b6e1d16e16760cafdf23"
+   }
+  },
+  {
+   "name": "D_expr_edge_whitespace",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"  maintenant <= '2026-12-09T18:00'\\n\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": "pharmacie_complet",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:02126e6e38b02179ecb1855b31af21f7b462ebac40261b2a7eaa4e2fbf118d33"
+   }
+  },
+  {
+   "name": "domain_differs",
+   "input_json": "{\"domain\": \"ecole\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": "pharmacie_complet",
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"ecole\"}",
+    "iid": "canon1:sha256:4135d365cb29d66f0e615a486589f0400449e576363812d371a873000c48b007"
+   }
+  },
+  {
+   "name": "R_internal_removed",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": []}",
+   "note": "removing an internal relation changes identity",
+   "same_iid_as": null,
+   "differs_from": "pharmacie_complet",
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:164f2d337bf517b5760409ec1c3299b1222f1aa80d0d753d0a82fda6bd783425"
+   }
+  },
+  {
+   "name": "seq_ab",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"seq\", \"args\": [{\"verb\": \"verifier\"}, {\"verb\": \"commander\"}]}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"args\":[{\"params\":{},\"verb\":\"verifier\"},{\"params\":{},\"verb\":\"commander\"}],\"op\":\"seq\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:924e81d506b73765ebab2070822e1713e48f7c406162fb424da9e5f346e06693"
+   }
+  },
+  {
+   "name": "seq_ba_order_matters",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"seq\", \"args\": [{\"verb\": \"commander\"}, {\"verb\": \"verifier\"}]}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": "seq_ab",
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"args\":[{\"params\":{},\"verb\":\"commander\"},{\"params\":{},\"verb\":\"verifier\"}],\"op\":\"seq\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:4ca98d2968602191fd74030ac5a16fcbf553ff96e740c6ce7a770b07d889d8ba"
+   }
+  },
+  {
+   "name": "seq_nested_flattened",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"seq\", \"args\": [{\"op\": \"seq\", \"args\": [{\"verb\": \"verifier\"}]}, {\"verb\": \"commander\"}]}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": "seq_ab",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"args\":[{\"params\":{},\"verb\":\"verifier\"},{\"params\":{},\"verb\":\"commander\"}],\"op\":\"seq\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:924e81d506b73765ebab2070822e1713e48f7c406162fb424da9e5f346e06693"
+   }
+  },
+  {
+   "name": "par_order_1",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"par\", \"args\": [{\"verb\": \"notifier\"}, {\"verb\": \"archiver\"}]}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"args\":[{\"params\":{},\"verb\":\"archiver\"},{\"params\":{},\"verb\":\"notifier\"}],\"op\":\"par\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:3368ea2efaa7f25443bb8e8b0fa7de5709db6d3e7aed14ede89315b35cc82383"
+   }
+  },
+  {
+   "name": "par_order_2",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"par\", \"args\": [{\"verb\": \"archiver\"}, {\"verb\": \"notifier\"}]}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": "par_order_1",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"args\":[{\"params\":{},\"verb\":\"archiver\"},{\"params\":{},\"verb\":\"notifier\"}],\"op\":\"par\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:3368ea2efaa7f25443bb8e8b0fa7de5709db6d3e7aed14ede89315b35cc82383"
+   }
+  },
+  {
+   "name": "par_single_arg_is_atom",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"par\", \"args\": [{\"verb\": \"commander\", \"params\": {\"quantite\": 200}}]}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": "pharmacie_complet",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:02126e6e38b02179ecb1855b31af21f7b462ebac40261b2a7eaa4e2fbf118d33"
+   }
+  },
+  {
+   "name": "par_duplicates_kept",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"par\", \"args\": [{\"verb\": \"notifier\"}, {\"verb\": \"notifier\"}]}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "par is a multiset",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"args\":[{\"params\":{},\"verb\":\"notifier\"},{\"params\":{},\"verb\":\"notifier\"}],\"op\":\"par\"},\"C\":{\"acteur\":\"pharmacien_2\",\"urgence\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:0ce73341c3f1ad5f8bae9cf0c3836d0c99a7407526d446d3388dc9741d67e6f9"
+   }
+  },
+  {
+   "name": "nfc_composed",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"nom\": \"café\"}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"nom\":\"café\"},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:ad852a80cdbf49a3cf5f3066952dfb7a160b9fee8b8bede176f73068431ea179"
+   }
+  },
+  {
+   "name": "nfc_decomposed",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"nom\": \"café\"}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "NFC normalization",
+   "same_iid_as": "nfc_composed",
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"nom\":\"café\"},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:ad852a80cdbf49a3cf5f3066952dfb7a160b9fee8b8bede176f73068431ea179"
+   }
+  },
+  {
+   "name": "unicode_astral_and_cjk",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"nom\": \"💊 深圳\"}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "non-BMP and CJK written as raw UTF-8",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"nom\":\"💊 深圳\"},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:2ac2ca7ebe84f5fe5a7b30b2c3be883f4f2d7860059ced0d5bfd307ddbf67fe5"
+   }
+  },
+  {
+   "name": "control_chars_escaped",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"note\": \"a\\tb\\u001fcd\"}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "tab -> \\t, U+001F -> \\u001f, DEL not escaped",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"note\":\"a\\tb\\u001fcd\"},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:b48f3b19d96071a125f9afd3e74045feaf79c9cece5edb1897ff0aba83a9ba2d"
+   }
+  },
+  {
+   "name": "int_boundary_ok",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"n\": 9007199254740991, \"m\": -9007199254740991, \"z\": 0}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"m\":-9007199254740991,\"n\":9007199254740991,\"z\":0},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:a5b0e5f27982a40b3820f8dbf84e705f0245eeaa7582e5a2bccd48112a851a3a"
+   }
+  },
+  {
+   "name": "null_and_bool",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"a\": null, \"b\": false, \"c\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"a\":null,\"b\":false,\"c\":true},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:23ee0e35ab0fd76531a5a0eb81123ab6bbf182ebaf04823cd6223d96e5c57242"
+   }
+  },
+  {
+   "name": "decimal_as_string",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"prix\": \"0.80\"}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "decimals are strings",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": true,
+    "canonical": "{\"A\":{\"params\":{\"quantite\":200},\"verb\":\"commander\"},\"C\":{\"prix\":\"0.80\"},\"D\":[{\"expr\":\"maintenant <= '2026-12-09T18:00'\",\"kind\":\"deadline\",\"severity\":\"hard\"}],\"E\":[{\"ref\":\"entity:four-3\",\"role\":\"fournisseur\"},{\"ref\":\"entity:medicament-12\",\"role\":\"produit\"}],\"K\":[\"fact:f-884\"],\"R\":[{\"from\":\"A\",\"to\":\"E[produit]\",\"type\":\"applies_to\"}],\"dom\":\"pharmacie\"}",
+    "iid": "canon1:sha256:25c5a5dc7acc027c5ad892203ca7a85d75214362c780bc609424cd483f69722d"
+   }
+  },
+  {
+   "name": "bad_float_1_5",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"p\":1.5},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_FLOAT",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_FLOAT"
+   }
+  },
+  {
+   "name": "bad_float_1_0",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"p\":1.0},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_FLOAT",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_FLOAT"
+   }
+  },
+  {
+   "name": "bad_float_exponent",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"p\":1e2},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_FLOAT",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_FLOAT"
+   }
+  },
+  {
+   "name": "bad_int_range",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"p\":9007199254740992},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_RANGE",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_RANGE"
+   }
+  },
+  {
+   "name": "bad_scalar_array",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"p\":[1]},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_SCALAR",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_SCALAR"
+   }
+  },
+  {
+   "name": "bad_id_uppercase",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"Prix\":1},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_ID",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_ID"
+   }
+  },
+  {
+   "name": "bad_string_lone_surrogate",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"p\":\"\\ud800\"},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_STRING",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_STRING"
+   }
+  },
+  {
+   "name": "bad_string_nul",
+   "input_json": "{\"domain\":\"d\",\"A\":{\"verb\":\"x\"},\"E\":[],\"C\":{\"p\":\"a\\u0000b\"},\"D\":[],\"K\":[],\"R\":[]}",
+   "note": "expect E_STRING",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_STRING"
+   }
+  },
+  {
+   "name": "bad_E_ref_prefix",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"fact:x\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "expect E_REF",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_REF"
+   }
+  },
+  {
+   "name": "bad_K_ref_prefix",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"entity:x\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "expect E_REF",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_REF"
+   }
+  },
+  {
+   "name": "bad_R_slot",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"t\", \"from\": \"Z\", \"to\": \"A\"}]}",
+   "note": "expect E_REF",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_REF"
+   }
+  },
+  {
+   "name": "bad_missing_A",
+   "input_json": "{\"domain\": \"pharmacie\", \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "expect E_MISSING",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_MISSING"
+   }
+  },
+  {
+   "name": "bad_unknown_top_key",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}], \"extra\": 1}",
+   "note": "expect E_STRUCT",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_STRUCT"
+   }
+  },
+  {
+   "name": "bad_seq_empty_args",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"op\": \"seq\", \"args\": []}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "expect E_ACTION",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_ACTION"
+   }
+  },
+  {
+   "name": "bad_action_shape",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verbe\": \"x\"}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "expect E_ACTION",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_ACTION"
+   }
+  },
+  {
+   "name": "bad_severity",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"maybe\", \"expr\": \"x\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "expect E_ENUM",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_ENUM"
+   }
+  },
+  {
+   "name": "bad_expr_blank",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"   \"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}]}",
+   "note": "expect E_EXPR",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_EXPR"
+   }
+  },
+  {
+   "name": "bad_revision_zero",
+   "input_json": "{\"domain\": \"pharmacie\", \"A\": {\"verb\": \"commander\", \"params\": {\"quantite\": 200}}, \"E\": [{\"role\": \"produit\", \"ref\": \"entity:medicament-12\"}, {\"role\": \"fournisseur\", \"ref\": \"entity:four-3\"}], \"C\": {\"acteur\": \"pharmacien_2\", \"urgence\": true}, \"D\": [{\"kind\": \"deadline\", \"severity\": \"hard\", \"expr\": \"maintenant <= '2026-12-09T18:00'\"}], \"K\": [\"fact:f-884\"], \"R\": [{\"type\": \"applies_to\", \"from\": \"A\", \"to\": \"E[produit]\"}], \"revision\": 0}",
+   "note": "expect E_RANGE",
+   "same_iid_as": null,
+   "differs_from": null,
+   "expect": {
+    "valid": false,
+    "error": "E_RANGE"
+   }
+  }
+ ]
+}

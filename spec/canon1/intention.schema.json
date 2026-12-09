@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:iql:intention:v1",
+  "title": "Intention v1 (document d'entrée)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["domain", "A", "E", "C", "D", "K", "R"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "meta": {"type": "object"},
+    "domain": {"$ref": "#/$defs/identifier"},
+    "A": {"$ref": "#/$defs/action"},
+    "E": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["role", "ref"],
+          "properties": {"role": {"$ref": "#/$defs/identifier"}, "ref": {"type": "string", "pattern": "^entity:[A-Za-z0-9_.\\-/]{1,128}$"}}}},
+    "C": {"type": "object", "propertyNames": {"$ref": "#/$defs/identifier"}, "additionalProperties": {"$ref": "#/$defs/scalar"}},
+    "D": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["kind", "severity", "expr"],
+          "properties": {"kind": {"enum": ["deadline", "budget", "exclusion", "permission", "invariant", "custom"]},
+                         "severity": {"enum": ["hard", "soft"]},
+                         "expr": {"type": "string", "minLength": 1, "maxLength": 1000}}}},
+    "K": {"type": "array", "items": {"type": "string", "pattern": "^fact:[A-Za-z0-9_.\\-/]{1,128}$"}},
+    "R": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["type", "from", "to"],
+          "properties": {"type": {"$ref": "#/$defs/identifier"},
+                         "from": {"$ref": "#/$defs/slot"}, "to": {"$ref": "#/$defs/slot"}}}}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+    "slot": {"type": "string", "pattern": "^(A|C|D|E|K)(\\[[a-z0-9_]+\\])?$"},
+    "scalar": {"type": ["string", "integer", "boolean", "null"], "minimum": -9007199254740991, "maximum": 9007199254740991},
+    "action": {"oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["verb"],
+       "properties": {"verb": {"$ref": "#/$defs/identifier"},
+                      "params": {"type": "object", "propertyNames": {"$ref": "#/$defs/identifier"}, "additionalProperties": {"$ref": "#/$defs/scalar"}}}},
+      {"type": "object", "additionalProperties": false, "required": ["op", "args"],
+       "properties": {"op": {"enum": ["seq", "par"]}, "args": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/action"}}}}
+    ]}
+  }
+}
