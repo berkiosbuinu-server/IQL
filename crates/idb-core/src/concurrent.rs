@@ -199,7 +199,7 @@ mod tests {
 
     fn path() -> PathBuf {
         std::env::temp_dir().join(format!("idb-concurrent-{}.idb",
-            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()))
+            crate::test_unique_id()))
     }
 
     #[test]

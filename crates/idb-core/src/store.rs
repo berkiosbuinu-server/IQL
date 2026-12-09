@@ -930,8 +930,7 @@ mod optimistic_transaction_tests {
     use super::*;
 
     fn temp_path() -> PathBuf {
-        let stamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let stamp = crate::test_unique_id();
         std::env::temp_dir().join(format!("iql-idb-optimistic-{stamp}.idb"))
     }
 
@@ -978,8 +977,7 @@ mod ordered_index_tests {
     use super::*;
 
     fn temp_path() -> PathBuf {
-        let stamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let stamp = crate::test_unique_id();
         std::env::temp_dir().join(format!("iql-idb-ordered-index-{stamp}.idb"))
     }
 
@@ -1051,7 +1049,7 @@ mod legacy_migration_tests {
 
     #[test]
     fn pre_2_4_snapshot_is_migrated_to_the_data_file_and_survives_reopen() {
-        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let stamp = crate::test_unique_id();
         let path = std::env::temp_dir().join(format!("iql-legacy-migration-{stamp}.idb"));
         let snapshot_file = PathBuf::from(format!("{}.snapshot", path.display()));
         // a snapshot in the old format: payloads inside the snapshot, applied_records = 2

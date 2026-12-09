@@ -226,7 +226,7 @@ mod tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn path(name: &str) -> PathBuf {
-        let n = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let n = crate::test_unique_id();
         std::env::temp_dir().join(format!("iql-buffer-pool-{name}-{n}.idb"))
     }
     fn cleanup(path: &PathBuf) {

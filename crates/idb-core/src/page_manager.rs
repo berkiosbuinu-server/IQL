@@ -441,7 +441,7 @@ mod tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn temp_path(name: &str) -> PathBuf {
-        let n = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let n = crate::test_unique_id();
         std::env::temp_dir().join(format!("iql-page-manager-{name}-{n}.idb"))
     }
 

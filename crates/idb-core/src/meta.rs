@@ -215,7 +215,7 @@ mod tests {
     use super::*;
 
     fn temp() -> PathBuf {
-        let n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let n = crate::test_unique_id();
         std::env::temp_dir().join(format!("iql-meta-{n}.snapshot"))
     }
 

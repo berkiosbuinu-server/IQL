@@ -560,6 +560,7 @@ fn take_u64(data: &[u8], c: &mut usize) -> std::io::Result<u64> {
     let v = u64::from_le_bytes(data.get(*c..end).ok_or_else(|| invalid("truncated u64"))?.try_into().unwrap()); *c=end; Ok(v)
 }
 fn put_u32(v: &mut Vec<u8>, n: u32) { v.extend_from_slice(&n.to_le_bytes()); }
+fn put_u64(v: &mut Vec<u8>, n: u64) { v.extend_from_slice(&n.to_le_bytes()); }
 fn put_u32_writer(w: &mut impl Write, n: u32) -> std::io::Result<()> { w.write_all(&n.to_le_bytes()) }
 fn read_u32_reader(r: &mut impl Read) -> std::io::Result<u32> { let mut b=[0;4]; r.read_exact(&mut b)?; Ok(u32::from_le_bytes(b)) }
 fn read_u64_reader(r: &mut impl Read) -> std::io::Result<u64> { let mut b=[0;8]; r.read_exact(&mut b)?; Ok(u64::from_le_bytes(b)) }

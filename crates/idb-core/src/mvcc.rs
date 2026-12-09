@@ -26,6 +26,9 @@ pub struct MvccDatabase {
     index_file: Arc<PathBuf>,
     paged_index_file: Arc<PathBuf>,
     checkpoint_lock: Arc<Mutex<()>>,
+    /// Serializes commits from the WAL batch through the derived paged-index
+    /// append, so sidecar revisions are appended in strictly increasing order.
+    commit_order: Arc<Mutex<()>>,
     snapshot_leases: Arc<SnapshotLeaseRegistry>,
     paged_index: Arc<RwLock<Option<Arc<Mutex<crate::DiskMvccIndex>>>>>,
 }
@@ -154,6 +157,7 @@ impl MvccDatabase {
             index_file: Arc::new(index_file),
             paged_index_file: Arc::new(paged_index_file),
             checkpoint_lock: Arc::new(Mutex::new(())),
+            commit_order: Arc::new(Mutex::new(())),
             snapshot_leases: Arc::new(SnapshotLeaseRegistry::default()),
             paged_index: Arc::new(RwLock::new(None)),
         };
@@ -675,6 +679,11 @@ impl MvccTransaction {
         if self.staged.is_empty() {
             return Ok((0, self.database.snapshot()?.revision));
         }
+        // Hold the commit-order lock until the derived paged index has been
+        // updated. Releasing it earlier lets a later revision reach the sidecar
+        // first; `append_changes` then rejects the earlier revision and the
+        // sidecar would silently miss a committed document.
+        let _commit_order = self.database.commit_order.lock().expect("MVCC commit order lock poisoned");
         let version = self.snapshot.revision.saturating_add(1);
         let staged = self.staged;
         let operations = staged.iter().map(|(id, value)| {
@@ -709,9 +718,17 @@ impl MvccTransaction {
         drop(index);
         // WAL is authoritative. Keep the optional derived paged index caught up
         // when possible; a sidecar failure never rolls back an already committed WAL batch.
-        if let Some(handle) = self.database.paged_index.read().expect("paged MVCC index lock poisoned").clone() {
-            if let Ok(paged) = handle.lock() {
-                let _ = paged.append_changes(result.1, &disk_changes);
+        let active_paged = self.database.paged_index.read().expect("paged MVCC index lock poisoned").clone();
+        if let Some(handle) = active_paged {
+            let appended = match handle.lock() {
+                Ok(paged) => paged.append_changes(result.1, &disk_changes).is_ok(),
+                Err(_) => false,
+            };
+            if !appended {
+                // The sidecar can no longer be trusted to contain every committed
+                // version. Fall back to the authoritative in-memory directory; the
+                // next open rebuilds or resynchronizes the sidecar from the WAL.
+                *self.database.paged_index.write().expect("paged MVCC index lock poisoned") = None;
             }
         }
         Ok(result)
@@ -901,7 +918,7 @@ mod tests {
 
     fn path()->PathBuf {
         std::env::temp_dir().join(format!("iql-mvcc-{}.idb",
-            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()))
+            crate::test_unique_id()))
     }
     fn cleanup(path:&Path) {
         let _=std::fs::remove_file(path);
@@ -1136,6 +1153,70 @@ mod tests {
 
 
 
+    /// Deterministic regression: if the derived paged sidecar cannot accept a
+    /// commit (here it is artificially ahead of the WAL), it must be deactivated
+    /// so reads fall back to the authoritative directory. Previously the append
+    /// error was ignored and the stale sidecar kept serving scans that missed
+    /// committed documents.
+    #[test]
+    fn failed_sidecar_append_deactivates_paged_index_instead_of_hiding_documents() {
+        let path = path();
+        let db = MvccDatabase::open(&path, 32).unwrap();
+        db.put("a", b"1".to_vec()).unwrap();
+        let handle = db.paged_index.read().unwrap().clone().expect("paged index active after open");
+        {
+            let paged = handle.lock().unwrap();
+            let ahead = paged.effective_revision().unwrap() + 1_000;
+            paged.append_changes(ahead, &[]).unwrap();
+        }
+        db.put("b", b"2".to_vec()).unwrap();
+        assert!(db.paged_index.read().unwrap().is_none(), "stale sidecar must be deactivated");
+        let docs = db.scan().unwrap();
+        assert_eq!(docs.len(), 2);
+        assert!(db.get("b").unwrap().is_some());
+        drop(handle);
+        drop(db);
+        let _ = std::fs::remove_file(format!("{}.mvcc-paged", path.display()));
+        let _ = std::fs::remove_file(format!("{}.mvcc-paged.delta", path.display()));
+        cleanup(&path);
+    }
+
+    /// Regression: commits that raced past each other used to reach the paged
+    /// sidecar out of order; `append_changes` rejected the earlier revision and
+    /// the error was ignored, so `scan()` silently missed committed documents.
+    #[test]
+    fn concurrent_commits_keep_paged_sidecar_complete_across_reopen() {
+        let path = path();
+        let expected = 12 * 40;
+        {
+            let db = MvccDatabase::open(&path, 128).unwrap();
+            let mut joins = Vec::new();
+            for worker in 0..12 {
+                let client = db.clone();
+                joins.push(std::thread::spawn(move || {
+                    for n in 0..40 {
+                        client.put(format!("w{worker:02}-{n:02}"), b"v".to_vec()).unwrap();
+                    }
+                }));
+            }
+            for join in joins { join.join().unwrap(); }
+            assert_eq!(db.scan().unwrap().len(), expected);
+            assert_eq!(db.scan_at(db.snapshot().unwrap()).unwrap().len(), expected);
+            for worker in 0..12 {
+                for n in 0..40 {
+                    assert!(db.get(&format!("w{worker:02}-{n:02}")).unwrap().is_some());
+                }
+            }
+        }
+        // The durable sidecar must also be complete after a restart.
+        let reopened = MvccDatabase::open(&path, 128).unwrap();
+        assert_eq!(reopened.scan().unwrap().len(), expected);
+        drop(reopened);
+        let _ = std::fs::remove_file(format!("{}.mvcc-paged", path.display()));
+        let _ = std::fs::remove_file(format!("{}.mvcc-paged.delta", path.display()));
+        cleanup(&path);
+    }
+
     #[test]
     fn paged_index_checkpoint_serves_historical_reads_and_rejects_newer_snapshot() {
         let path = path();
@@ -1179,7 +1260,10 @@ mod tests {
         let db = MvccDatabase::open(&path, 32).unwrap();
         let reopened = crate::DiskMvccIndex::open_with_journal(&paged_path, 8).unwrap();
         let latest = db.snapshot().unwrap();
-        assert_eq!(reopened.effective_revision(), Some(first.revision));
+        // Since 3.3.0, `open` recovers and synchronizes the paged sidecar
+        // automatically, so the reopened index is already current.
+        assert_eq!(reopened.effective_revision(), Some(latest.revision));
+        assert!(latest.revision > first.revision);
         db.sync_paged_version_index(&reopened).unwrap();
         assert_eq!(reopened.effective_revision(), Some(latest.revision));
         assert_eq!(db.get_at_paged(latest, "account/1", &reopened).unwrap().unwrap().payload, b"two");
@@ -1187,7 +1271,9 @@ mod tests {
         assert_eq!(reopened.get_visible("account/2", latest.revision).unwrap().unwrap().state, crate::DiskVersionState::Live);
         let compacted = reopened.compact().unwrap();
         assert_eq!(compacted.effective_revision(), Some(latest.revision));
-        assert_eq!(compacted.get_visible("account/1", latest.revision).unwrap().unwrap().revision, latest.revision);
+        // account/1 was last written by the commit right after `first`;
+        // account/2 was written afterwards, so `latest` is a later revision.
+        assert_eq!(compacted.get_visible("account/1", latest.revision).unwrap().unwrap().revision, first.revision + 1);
         drop(compacted);
         drop(db);
         let _ = std::fs::remove_file(format!("{}.delta", paged_path.display()));
@@ -1350,7 +1436,6 @@ mod tests {
     }
 
 
-}\n
     #[test]
     fn snapshot_leases_bound_vacuum_planning_and_release_on_drop() {
         let path = path();
@@ -1392,7 +1477,7 @@ mod tests {
         cleanup(&path);
     }
 
-\n
+
     #[test]
     fn active_paged_index_serves_reads_and_tracks_new_commits() {
         let path = path();
@@ -1419,3 +1504,4 @@ mod tests {
     }
 
 
+}

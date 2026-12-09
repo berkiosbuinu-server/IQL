@@ -282,7 +282,7 @@ mod page_snapshot_tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn temp_file() -> std::path::PathBuf {
-        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let stamp = crate::test_unique_id();
         std::env::temp_dir().join(format!("iql-pages-{stamp}.snapshot"))
     }
 

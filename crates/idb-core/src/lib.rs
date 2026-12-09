@@ -36,3 +36,16 @@ pub use store::{
 
 /// Current IDB Core version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Unique identifier for temporary test files: process id, a per-process
+/// counter and the clock. The clock alone can collide between tests that run
+/// in parallel, which made unrelated tests share (and lock) the same file.
+#[cfg(test)]
+pub(crate) fn test_unique_id() -> u128 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::{SystemTime, UNIX_EPOCH};
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos() as u64;
+    let count = COUNTER.fetch_add(1, Ordering::Relaxed);
+    ((std::process::id() as u128) << 96) | ((count as u128) << 64) | nanos as u128
+}
