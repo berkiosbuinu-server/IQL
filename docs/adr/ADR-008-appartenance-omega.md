@@ -1,6 +1,6 @@
 # ADR 008-APPARTENANCE-OMEGA — D8 — Appartenance à Ω_I
 
-**Statut :** accepté provisoirement (délégation) — à confirmer par l'auteur  
+**Statut :** accepté — confirmé par l'auteur le 2026-12-09  
 **Date :** 2026-12-09  
 **Coût de revirement :** Coûteux
 
