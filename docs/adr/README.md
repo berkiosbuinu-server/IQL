@@ -13,3 +13,5 @@ Les décisions D0 à D8 sont **confirmées par l'auteur le 9 décembre 2026** (p
 | [ADR-006-topologie](ADR-006-topologie.md) | D6 — Topologie | Faible | confirmé |
 | [ADR-007-forme-canonique](ADR-007-forme-canonique.md) | D7 — Forme canonique et empreinte | Irréversible | confirmé |
 | [ADR-008-appartenance-omega](ADR-008-appartenance-omega.md) | D8 — Appartenance à Ω_I | Coûteux | confirmé |
+| [ADR-009-domaine-dans-la-metrique](ADR-009-domaine-dans-la-metrique.md) | D9 — Le domaine entre dans la métrique | Réversible (versionné) | proposé |
+| [ADR-010-topologie-discrete](ADR-010-topologie-discrete.md) | D10 — Lecture de la topologie : espace discret | Faible | proposé |
