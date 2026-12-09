@@ -914,7 +914,7 @@ fn decode_version_key(key: &str) -> Option<(String,u64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{path::PathBuf, time::{SystemTime,UNIX_EPOCH}};
+    use std::path::PathBuf;
 
     fn path()->PathBuf {
         std::env::temp_dir().join(format!("iql-mvcc-{}.idb",

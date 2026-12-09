@@ -279,7 +279,6 @@ impl<'a> Cursor<'a> {
 #[cfg(test)]
 mod page_snapshot_tests {
     use super::*;
-    use std::time::{SystemTime, UNIX_EPOCH};
 
     fn temp_file() -> std::path::PathBuf {
         let stamp = crate::test_unique_id();

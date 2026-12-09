@@ -438,7 +438,6 @@ fn page_checksum(raw: &[u8]) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::{SystemTime, UNIX_EPOCH};
 
     fn temp_path(name: &str) -> PathBuf {
         let n = crate::test_unique_id();

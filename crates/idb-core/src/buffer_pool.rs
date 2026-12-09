@@ -223,7 +223,6 @@ mod tests {
     use super::*;
     use crate::page_manager::PageManager;
     use std::path::PathBuf;
-    use std::time::{SystemTime, UNIX_EPOCH};
 
     fn path(name: &str) -> PathBuf {
         let n = crate::test_unique_id();

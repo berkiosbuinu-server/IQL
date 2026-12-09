@@ -195,7 +195,7 @@ impl Drop for Inner {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
+    use std::path::PathBuf;
 
     fn path() -> PathBuf {
         std::env::temp_dir().join(format!("idb-concurrent-{}.idb",
